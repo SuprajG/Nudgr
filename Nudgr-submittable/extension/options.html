@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nudgr Settings</title><link rel="stylesheet" href="onboarding.css"></head><body>
+<main class="panel"><header><span class="logo">✳ nudgr<span class="dot">.</span></span><span id="progress">SETTINGS</span></header><h1>Your Nudgr settings.</h1>
+<p>Make Nudgr work around your day. Choose how often you want a little help getting started.</p>
+<div class="info">
+<label class="setup-check"><input type="checkbox" id="enabled"> Enable automatic nudges</label>
+<label class="range-label" for="frequency"><span>Daily nudge opportunities</span><strong id="frequency-value">5</strong></label>
+<input type="range" id="frequency" min="1" max="10" step="1" value="5"><div class="ends"><span>1 · Less often</span><span>10 · More often</span></div>
+<div class="time-row"><label for="start">Start time<input type="time" id="start" value="10:00" required></label><label for="end">End time<input type="time" id="end" value="20:00" required></label></div>
+<small id="preview" aria-live="polite"></small><small>One possible nudge per block. Nudgr skips a block when there are no eligible tasks, your computer is locked, or you are already in a work session.</small>
+</div>
+<div class="info"><div>Session check-in: <strong>30 minutes</strong></div><div>Unfinished tasks: <strong>Stay on your list</strong></div></div>
+<div class="info" id="developer-box"><label class="setup-check"><input type="checkbox" id="developer"> Developer mode</label><small>Pauses automatic nudges and reveals manual test buttons in the popup.</small></div>
+<div class="info"><button class="secondary" type="button" id="open-onboarding">Review Nudgr setup</button><small>Task descriptions are sent to the Nudgr Worker and Google Gemini for AI generation. Study event collection is disabled.</small></div>
+<p id="message" class="error" role="status"></p><footer><button id="save">Save settings</button></footer>
+</main><script src="preferences.js"></script><script src="options.js"></script></body></html>

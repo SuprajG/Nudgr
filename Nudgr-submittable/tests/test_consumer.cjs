@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const {webcrypto}=require('node:crypto');
+const dir=path.join(__dirname,'../extension');
+let now=new Date(2026,11,5,10,1).getTime();
+class FakeDate extends Date {constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
+let data={},alarms={},notifications={},windows=[],fetches=[],locked=false;
+const evt=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}});
+const storage={async get(keys){const k=keys==null?Object.keys(data):typeof keys==='string'?[keys]:keys;return structuredClone(Object.fromEntries(k.filter(key=>key in data).map(key=>[key,data[key]])));},async set(v){Object.assign(data,structuredClone(v));},async remove(keys){for(const k of Array.isArray(keys)?keys:[keys])delete data[k];}};
+const chrome={storage:{local:storage,onChanged:evt()},alarms:{onAlarm:evt(),async create(name,o){alarms[name]=o;},async clear(name){delete alarms[name];},async getAll(){return Object.keys(alarms).map(name=>({name}));}},idle:{onStateChanged:evt(),async queryState(){return locked?'locked':'active';}},notifications:{onClicked:evt(),onClosed:evt(),onButtonClicked:evt(),async getPermissionLevel(){return 'granted';},async create(id,o){notifications[id]=o;return id;},async clear(id){delete notifications[id];}},runtime:{onStartup:evt(),onInstalled:evt(),onMessage:evt(),getURL:x=>x},tabs:{async create(o){windows.push(o);}},windows:{async create(o){windows.push(o);}}};
+const math=Object.create(Math);math.random=()=>0;
+const action={actionType:'simple_action',notificationTeaser:'Try this',title:'Start',content:'Write one sentence.',estimatedDurationMinutes:30};
+const ctx=vm.createContext({chrome,Date:FakeDate,Math:math,crypto:webcrypto,console,setTimeout,clearTimeout,AbortController,URL,fetch:async(url,o)=>{fetches.push({url,body:JSON.parse(o.body),headers:o.headers});return Response.json({action});}});
+ctx.importScripts=(...files)=>files.forEach(f=>vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f}));
+ctx.importScripts('background.js');const run=(s)=>vm.runInContext(s,ctx);const call=(type,p={})=>new Promise(resolve=>chrome.runtime.onMessage.listeners[0]({type,...p},{},resolve));
+const wait=()=>new Promise(r=>setTimeout(r,10));
+(async()=>{
+ const checks=[];const check=(label,fn)=>{fn();checks.push(label);};
+ check('1–10 block boundaries and invalid windows',()=>{for(let count=1;count<=10;count++){assert.equal(run(`blockAt(new Date(2026,11,5,10,0),{start:'10:00',end:'20:00',dailyNudges:${count}}).index`),0);assert.equal(run(`blockAt(new Date(2026,11,5,19,59),{start:'10:00',end:'20:00',dailyNudges:${count}}).index`),count-1);}assert.equal(run("validPrefs({start:'20:00',end:'10:00',dailyNudges:5})"),false);});
+ data={onboardingComplete:true,nudgrPrefs:{start:'10:00',end:'20:00',dailyNudges:10,enabled:true,developerMode:false}};
+ const r=await call('ADD_TASK',{text:'Write a note',priority:3});assert(r.ok);const id=r.task.id;
+ await run('scheduleCheck()');let n=Object.keys(data.preparedNudges)[0];assert(n);assert.equal(fetches.length,1);assert.equal(fetches[0].headers.Authorization,undefined);assert.equal(data.schedulerState.deliveredAt.length,1);checks.push('single task eligible without enrollment or minimum count');
+ await run('scheduleCheck()');assert.equal(fetches.length,1);checks.push('one notification per block');
+ await run(`mutate(()=>beginNudge(${JSON.stringify(n)}))`);let session=data.activeSession;assert(session);assert.equal(session.activeUntil-session.startedAt,60*60000);assert(alarms['nudgr-checkin-'+session.sessionId]);
+ now+=31*60000;await run('scheduleCheck()');assert(data.activeSession.followupSent);assert.equal(fetches.length,1);checks.push('check-in and active session protection');
+ assert((await call('RESPOND_TO_SESSION',{sessionId:session.sessionId,choice:'made_progress'})).ok);assert(!data.tasks[0].completed);checks.push('Made progress retains task');
+ now=new Date(2026,11,5,11,10).getTime();await run('scheduleCheck()');n=Object.keys(data.preparedNudges)[0];assert(n);assert.equal(fetches.length,2);checks.push('repeat task on later block');
+ assert((await call('EDIT_TASK',{taskId:id,text:'Write an email',priority:5})).ok);assert.equal(data.tasks[0].text,'Write an email');assert.equal(data.tasks[0].priority,5);assert.equal(Object.keys(data.preparedNudges).length,0);checks.push('edit cancels stale prepared nudge');
+ assert((await call('SAVE_PREFS',{prefs:{start:'10:00',end:'20:00',dailyNudges:1,enabled:true,developerMode:false}})).ok);await run('scheduleCheck()');assert.equal(fetches.length,2);checks.push('lowered daily cap does not deliver extra nudge');
+ now=new Date(2026,11,6,10,1).getTime();await run('scheduleCheck()');assert.equal(fetches.length,3);assert.equal(data.tasks.length,1);n=Object.keys(data.preparedNudges)[0];await run(`mutate(()=>beginNudge(${JSON.stringify(n)}))`);session=data.activeSession;assert((await call('RESPOND_TO_SESSION',{sessionId:session.sessionId,choice:'finished'})).ok);assert(data.tasks[0].completed);checks.push('next day tasks persist; Finished marks complete');
+ assert((await call('SET_TASK_COMPLETED',{taskId:id,completed:false})).ok);assert(!data.tasks[0].completed);
+ now=new Date(2026,11,7,10,10).getTime();locked=true;await run('scheduleCheck()');assert.equal(fetches.length,3);locked=false;assert((await call('SAVE_PREFS',{prefs:{start:'10:00',end:'20:00',dailyNudges:10,enabled:false,developerMode:false}})).ok);await run('scheduleCheck()');assert.equal(fetches.length,3);checks.push('locked computer and pause suppress automatic delivery');
+ assert((await call('SAVE_PREFS',{prefs:{start:'10:00',end:'20:00',dailyNudges:10,enabled:true,developerMode:true}})).ok);await run('scheduleCheck()');assert.equal(fetches.length,3);assert((await call('TEST_NUDGE')).ok);assert.equal(fetches.length,4);n=Object.keys(data.preparedNudges)[0];await run(`mutate(()=>beginNudge(${JSON.stringify(n)}))`);assert((await call('TEST_FOLLOWUP')).ok);assert(data.activeSession.followupSent);assert((await call('DELETE_TASK',{taskId:id})).ok);assert(!data.activeSession);assert.equal(data.tasks.length,0);checks.push('developer tests and deletion clear active session');
+ data={study:{token:'legacy-token'},pendingStudyEvents:[{}],dailyStudyStats:{},tasks:[{id:'old',text:'unfinished',priority:3,completed:true,resolution:'made_progress'}],onboardingComplete:true};chrome.runtime.onInstalled.listeners[0]({reason:'update'});await wait();await wait();assert.equal(data.study,undefined);assert.equal(data.pendingStudyEvents,undefined);assert.equal(data.tasks[0].completed,false);assert.equal(data.consumerVersion,1);checks.push('migration removes study credentials/queue and preserves unfinished work');
+ for(const label of checks)console.log('PASS:',label);console.log(`${checks.length} consumer test groups passed.`);
+})().catch(e=>{console.error(e);process.exitCode=1;});

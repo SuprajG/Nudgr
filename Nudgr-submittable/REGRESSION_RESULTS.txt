@@ -1,0 +1,49 @@
+Worker under test: /Users/Supraj1/Nudgr-submittable/server/worker.js
+NOTE: local Worker still uses quota bindings; it does not match the final database-free dashboard deployment.
+[32m✔ scheduler: all 1–10 counts cover the window, with no overlap and exclusive end [90m(211.958291ms)[39m[39m
+[32m✔ preferences: reject overnight, out-of-range, fractional and <10-minute blocks [90m(5.478625ms)[39m[39m
+[32m✔ task validation, trimming, priority bounds and 200-character limit [90m(4.136209ms)[39m[39m
+[32m✔ no onboarding, no tasks or only completed tasks: no generation [90m(4.380084ms)[39m[39m
+[32m✔ single task: exactly one automatic delivery per block; Later leaves task available [90m(60.051292ms)[39m[39m
+[32m✔ notification expiry clears prepared content and prevents late Start [90m(3.48175ms)[39m[39m
+[32m✔ notification body click opens workspace; dismissal clears pending notification [90m(4.078625ms)[39m[39m
+[32m✔ short 10-minute blocks: Start, independent check-in, no interruption [90m(3.169792ms)[39m[39m
+[32m✔ short 20-minute blocks: Start, independent check-in, no interruption [90m(2.655833ms)[39m[39m
+[32m✔ short 30-minute blocks: Start, independent check-in, no interruption [90m(4.591375ms)[39m[39m
+[32m✔ follow-up occurs outside notification hours and after pausing [90m(2.551541ms)[39m[39m
+[32m✔ unanswered session expires at 60 minutes and ignores stale responses [90m(5.800417ms)[39m[39m
+[32m✔ session outcome: finished [90m(1.41675ms)[39m[39m
+[32m✔ session outcome: made_progress [90m(1.684333ms)[39m[39m
+[32m✔ session outcome: didnt_start [90m(2.957834ms)[39m[39m
+[32m✔ task editing or completing cancels stale prepared content [90m(2.510958ms)[39m[39m
+[32m✔ deletion during active session clears session, alarms and task [90m(2.381834ms)[39m[39m
+[32m✔ day rollover preserves tasks and resets opportunity count [90m(1.982958ms)[39m[39m
+[32m✔ pause cancels pending automatic nudge; resume respects consumed block [90m(2.034125ms)[39m[39m
+[32m✔ decreasing daily cap does not create extra deliveries [90m(2.117667ms)[39m[39m
+[32m✔ weighted selection excludes completed tasks and avoids last task if possible [90m(1.143708ms)[39m[39m
+[32m✔ locked device suppresses generation; denied notifications never mark delivery [90m(1.616125ms)[39m[39m
+[32m✔ developer nudge requires developer mode and bypasses daily count [90m(1.62875ms)[39m[39m
+[32m✔ retryable Gemini failures use five spaced attempts, then stop [90m(2.724333ms)[39m[39m
+[32m✔ non-retryable provider error closes block without additional requests [90m(1.644292ms)[39m[39m
+[32m✔ in-flight edit prevents obsolete AI response from becoming notification [90m(2.893459ms)[39m[39m
+[32m✔ notification creation failure rolls back pending state and delivery count [90m(1.881958ms)[39m[39m
+[32m✔ service worker restart simulation recovers due check-in from persisted state [90m(2.823167ms)[39m[39m
+[32m✔ reflection cleanup removes expired answers but preserves unexpired answers [90m(0.912208ms)[39m[39m
+[32m✔ workspace: link opens prepared URL safely [90m(1.628416ms)[39m[39m
+[32m✔ workspace: editable generated content copies edited text [90m(1.108291ms)[39m[39m
+[32m✔ workspace: practice answer starts hidden and toggles [90m(0.624166ms)[39m[39m
+[32m✔ workspace: reflection renders, saves, copies and clears local answers [90m(31.667334ms)[39m[39m
+[32m✔ workspace: simple action has no completion button [90m(0.884334ms)[39m[39m
+[32m✔ workspace: rejects expired or mismatched session [90m(1.694333ms)[39m[39m
+[32m✔ Worker: health, removed study route, missing secret, methods and invalid bodies [90m(6.178125ms)[39m[39m
+[32m✔ Worker: primary and fallback routing, valid schema and model override [90m(10.108291ms)[39m[39m
+[32m✔ Worker: all five supported actions validate; invalid link, question and reflection reject [90m(7.072875ms)[39m[39m
+[32m✔ Worker: provider failure propagates as error, not fabricated action [90m(2.708792ms)[39m[39m
+[34mℹ tests 39[39m
+[34mℹ suites 0[39m
+[34mℹ pass 39[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 644.351333[39m

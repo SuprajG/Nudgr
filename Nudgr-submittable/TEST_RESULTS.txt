@@ -1,0 +1,21 @@
+
+> nudgr-consumer@1.0.0 test
+> node tests/test_consumer.cjs && node tests/test_worker.cjs
+
+PASS: 1–10 block boundaries and invalid windows
+PASS: single task eligible without enrollment or minimum count
+PASS: one notification per block
+PASS: check-in and active session protection
+PASS: Made progress retains task
+PASS: repeat task on later block
+PASS: edit cancels stale prepared nudge
+PASS: lowered daily cap does not deliver extra nudge
+PASS: next day tasks persist; Finished marks complete
+PASS: locked computer and pause suppress automatic delivery
+PASS: developer tests and deletion clear active session
+PASS: migration removes study credentials/queue and preserves unfinished work
+12 consumer test groups passed.
+PASS: no study routes; missing configuration, rate limits, and invalid inputs fail before generation
+PASS: primary and fallback model routing
+Invalid Gemini action: Invalid URL protocol
+PASS: invalid generated link is rejected

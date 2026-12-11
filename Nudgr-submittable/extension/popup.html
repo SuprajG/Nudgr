@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nudgr</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <div class="top-row">
+      <div>
+        <div class="brandline"><span class="brandmark" aria-hidden="true">✳</span><h1>nudgr<span class="branddot">.</span></h1></div>
+        <p class="subtitle">A little progress goes a long way.</p>
+      </div>
+      <div class="top-actions"><span class="version">YOUR SPACE</span><button type="button" id="open-settings" title="Settings" aria-label="Settings">⚙</button></div>
+    </div>
+
+    <div class="prefs-summary"><label><input id="nudges-enabled" type="checkbox"> Automatic nudges</label><span id="prefs-detail"></span></div>
+    <section id="active-task-card" class="active-task-card" hidden>
+      <div class="active-task-heading">
+        <strong>Currently working on</strong>
+        <span id="active-task-status" class="active-task-badge">Active</span>
+      </div>
+      <p id="active-task-text" class="active-task-text"></p>
+      <p id="active-task-detail" class="active-task-detail"></p>
+      <div class="active-task-actions">
+        <button id="active-complete" type="button">✓ Finished</button>
+        <button id="active-stop" type="button">Made progress</button>
+        <button id="active-didnt-start" type="button">Didn't start</button>
+      </div>
+    </section>
+
+    <form id="task-form">
+      <input
+        id="task-input"
+        type="text"
+        placeholder="e.g. Email professor for recommendation"
+        maxlength="200"
+        required
+      >
+
+      <p class="task-entry-tip">Tip: Describe what you want to accomplish. More detail helps Nudgr prepare a better first step. Aim for 5+ words.</p>
+
+      <div class="priority-section">
+        <label>How important is this?</label>
+        <div class="priority-options">
+          <label><input type="radio" name="priority" value="1"> 1</label>
+          <label><input type="radio" name="priority" value="2"> 2</label>
+          <label><input type="radio" name="priority" value="3" checked> 3</label>
+          <label><input type="radio" name="priority" value="4"> 4</label>
+          <label><input type="radio" name="priority" value="5"> 5</label>
+        </div>
+        <div class="priority-hints">
+          <span>Low priority</span>
+          <span>High priority</span>
+        </div>
+      </div>
+
+      <button id="add-button" type="submit">+ Add intention</button>
+      <button id="cancel-edit" type="button" hidden>Cancel edit</button>
+    </form>
+
+    <p id="status-message" aria-live="polite"></p>
+
+    <section class="tasks-section">
+      <div class="section-heading">
+        <h2>Your intentions</h2>
+        <span id="task-count"></span>
+      </div>
+      <p id="empty-state">Add a task to see it here.</p>
+      <ul id="task-list"></ul>
+    </section>
+
+    <section class="nudge-settings" hidden>
+      <div>
+        <strong>Try a nudge</strong>
+        <p>Developer testing: automatic nudges paused.</p>
+      </div>
+      <button id="test-nudge" type="button">Test nudge</button>
+      <button id="testFollowupButton" type="button">Test Follow-up</button>
+    </section>
+  </main>
+
+  <script src="preferences.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

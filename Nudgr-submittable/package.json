@@ -1,0 +1,1 @@
+{"name":"nudgr-consumer","version":"1.0.0","private":true,"scripts":{"test":"node tests/test_consumer.cjs && node tests/test_worker.cjs"}}

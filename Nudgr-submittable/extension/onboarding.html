@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome to Nudgr</title><link rel="stylesheet" href="onboarding.css"></head>
+<body><main class="panel"><header><span class="logo">✳ nudgr<span class="dot">.</span></span><span id="progress">WELCOME · 1 OF 3</span></header>
+<section class="page" data-step="0">
+  <h1>A little help getting started.</h1>
+  <p>Nudgr helps you take the first step on tasks you intend to do. Add an intention, choose its priority, and Nudgr will prepare a small, actionable first step before reminding you.</p>
+  <div class="info"><div>✎ &nbsp;Add any number of intentions; unfinished tasks stay on your list</div><div>◷ &nbsp;Choose 1–10 daily nudge opportunities and your own hours</div></div>
+  <p class="hint">Tasks and preferences are stored on this device. To prepare a first step, Nudgr sends the selected task description to its Cloudflare Worker and Google Gemini. Avoid entering sensitive information. Reflection answers stay on your device. This version does not send study events or require an enrollment code.</p>
+</section>
+<section class="page" data-step="1" hidden>
+  <h1>Get ready for notifications.</h1>
+  <p>Chrome must stay running during your chosen notification window, even if you're working in other apps.</p>
+  <div class="info"><label class="setup-check"><input type="checkbox" id="check-chrome"> I'll keep Chrome running during my notification window.</label>
+  <label class="setup-check"><input type="checkbox" id="check-alerts"> I'll allow Chrome notifications and select persistent Alerts (rather than Banners) where supported.</label>
+  <label class="setup-check"><input type="checkbox" id="check-focus"> I'll check that Focus / Do Not Disturb doesn't silence Nudgr.</label>
+  <button class="secondary" type="button" id="test-notification">Show test notification</button><small id="test-feedback"></small></div>
+  <p class="hint">Mac: System Settings → Notifications → Google Chrome → Alerts. Other systems: allow Chrome notifications and keep the browser running. Persistent alerts depend on the operating system.</p>
+  <p class="error" id="setup-error"></p>
+</section>
+<section class="page" data-step="2" hidden>
+  <h1>Try a first step.</h1>
+  <p>This is a hardcoded demonstration, not a live Gemini request.</p>
+  <div class="info"><label for="demo-task">Sample task</label><input id="demo-task" type="text" value="Email Professor X for a recommendation letter"><button type="button" id="demo-generate" class="secondary">✳ Generate example</button><p id="demo-error" class="error"></p></div>
+  <div id="demo-result" class="result" hidden><span class="eyebrow">YOUR FIRST STEP · EXAMPLE</span><h3>Here's a starting draft.</h3><p>Dear Professor X, I hope you're doing well. I'm preparing my graduate school applications and wanted to ask whether you'd be willing to write me a strong letter of recommendation.</p><small>This example is prewritten. During normal use, first steps will be tailored to your tasks.</small></div>
+</section>
+<footer><button id="back" class="secondary" hidden>Back</button><button id="next">Continue →</button></footer>
+</main><script src="onboarding.js"></script></body></html>
